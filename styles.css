@@ -1,0 +1,506 @@
+/* ==========================================================================
+   DECORATOR WAR ROOM — Visual Identity & Custom Interactions
+   Palette:
+     Warm Cream:   #FAF3EB (24x24px subtle engineering grid)
+     Charcoal:     #2D2A2E
+     Pastel Pink:  #F4B8BD
+     Dusty Rose:   #C9969B
+     Lilac:        #B57EDC
+     Warm Amber:   #E8C07D
+   ========================================================================== */
+
+:root {
+  --cream: #FAF3EB;
+  --cream-soft: #FFFBF6;
+  --charcoal: #2D2A2E;
+  --pastel-pink: #F4B8BD;
+  --dusty-rose: #C9969B;
+  --lilac: #B57EDC;
+  --warm-amber: #E8C07D;
+  --emerald: #248A5B;
+  --danger: #D9485F;
+}
+
+/* Warm cream canvas with 24x24px engineering grid */
+body {
+  background-color: var(--cream);
+  background-image:
+    linear-gradient(to right, rgba(45, 42, 46, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(45, 42, 46, 0.065) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
+
+/* Tactile crisp shadows & cards */
+.shadow-tactile-xs {
+  box-shadow: 2px 2px 0px var(--charcoal);
+}
+
+.shadow-tactile-sm {
+  box-shadow: 4px 4px 0px var(--charcoal);
+}
+
+.shadow-tactile-md {
+  box-shadow: 6px 6px 0px var(--charcoal);
+}
+
+.neo-card {
+  border: 2px solid var(--charcoal);
+  box-shadow: 5px 5px 0px var(--charcoal);
+}
+
+.neo-btn {
+  border: 2px solid var(--charcoal);
+  box-shadow: 4px 4px 0px rgba(45, 42, 46, 0.9);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.neo-btn:hover:not(:disabled) {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 5.5px 5.5px 0px rgba(45, 42, 46, 0.95);
+}
+
+.neo-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1.5px 1.5px 0px rgba(45, 42, 46, 0.95);
+}
+
+.neo-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.neo-btn-light {
+  border: 2px solid #FAF3EB;
+  box-shadow: 3px 3px 0px rgba(250, 243, 235, 0.4);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.neo-btn-light:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4.5px 4.5px 0px rgba(250, 243, 235, 0.55);
+}
+
+.neo-btn-light:active:not(:disabled) {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1px 1px 0px rgba(250, 243, 235, 0.4);
+}
+
+.neo-btn-light:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.code-inline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85em;
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.45rem;
+  background-color: rgba(45, 42, 46, 0.08);
+  border: 1px solid rgba(45, 42, 46, 0.2);
+}
+
+.team-chip {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.32rem 0.8rem;
+  border-radius: 9999px;
+  border: 2px solid var(--charcoal);
+  box-shadow: 2px 2px 0px var(--charcoal);
+}
+
+/* Navigation Pills */
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.72rem;
+  border-radius: 0.85rem;
+  border: 2px solid transparent;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: rgba(45, 42, 46, 0.78);
+  white-space: nowrap;
+  transition: all 160ms ease;
+}
+
+.nav-pill:hover {
+  background-color: rgba(244, 184, 189, 0.38);
+  color: var(--charcoal);
+  border-color: rgba(45, 42, 46, 0.35);
+}
+
+.nav-pill.is-active {
+  background-color: var(--charcoal);
+  color: var(--cream);
+  border-color: var(--charcoal);
+  box-shadow: 2px 2px 0px var(--lilac);
+}
+
+.nav-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 9999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background-color: rgba(45, 42, 46, 0.12);
+  color: var(--charcoal);
+}
+
+.nav-pill.is-active .nav-dot {
+  background-color: var(--pastel-pink);
+  color: var(--charcoal);
+}
+
+.nav-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 9999px;
+  background-color: var(--emerald);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
+/* Role Preview Cards on Cover */
+.role-preview-card {
+  border: 2px solid var(--charcoal);
+  border-radius: 1.35rem;
+  padding: 1.15rem;
+  box-shadow: 4px 4px 0px var(--charcoal);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+}
+
+.role-preview-card:hover {
+  transform: translate(-2px, -3px);
+  box-shadow: 6px 7px 0px var(--charcoal);
+}
+
+/* View Transitions */
+.view-section {
+  display: none;
+}
+
+.view-section.active {
+  display: block;
+  animation: fadeSlideIn 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   DRAG & DROP + CLICK-TO-SELECT UNIFIED STATES
+   ========================================================================== */
+.draggable-token {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  border: 2px solid var(--charcoal);
+  box-shadow: 3px 3px 0px var(--charcoal);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, opacity 160ms ease, outline 160ms ease;
+}
+
+.draggable-token:hover:not(.is-used) {
+  transform: translate(-1.5px, -2px);
+  box-shadow: 5px 5px 0px var(--charcoal);
+}
+
+.draggable-token:active:not(.is-used) {
+  cursor: grabbing;
+}
+
+.draggable-token.is-dragging {
+  opacity: 0.45;
+  transform: scale(0.97);
+}
+
+.draggable-token.is-used {
+  opacity: 0.48;
+  cursor: default;
+  box-shadow: none;
+  filter: grayscale(0.2);
+}
+
+.draggable-token.is-selected {
+  outline: 3.5px solid var(--lilac);
+  outline-offset: 2px;
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 5px 6px 0px var(--charcoal);
+}
+
+/* Drop Zones */
+.drop-zone {
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.drop-zone.drop-target-ready {
+  outline: 3px dashed var(--lilac);
+  outline-offset: 3px;
+  cursor: pointer;
+}
+
+.drop-zone.drop-zone-over {
+  background-color: rgba(181, 126, 220, 0.16) !important;
+  outline: 3px solid var(--lilac);
+  outline-offset: 2px;
+  transform: scale(1.005);
+}
+
+/* Floating Touch Ghost */
+.touch-drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.92;
+  transform: translate(-50%, -50%) scale(1.04) rotate(-1.5deg);
+  box-shadow: 8px 10px 0px rgba(45, 42, 46, 0.35);
+}
+
+/* ==========================================================================
+   ACTO 1: SUBCLASS EXPLOSION STYLES
+   ========================================================================== */
+.tree-level-row {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+  position: relative;
+}
+
+.subclass-node {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.42rem 0.68rem;
+  border-radius: 0.75rem;
+  border: 2px solid var(--charcoal);
+  box-shadow: 2px 2px 0px var(--charcoal);
+  animation: popInNode 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 200ms ease;
+}
+
+.subclass-node.chaos-tilt-left {
+  transform: rotate(-1.4deg);
+}
+
+.subclass-node.chaos-tilt-right {
+  transform: rotate(1.4deg);
+}
+
+@keyframes popInNode {
+  0% {
+    opacity: 0;
+    transform: scale(0.65) translateY(-8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-collapse-pop {
+  animation: collapsePop 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes collapsePop {
+  0% { opacity: 0; transform: scale(0.95); }
+  50% { transform: scale(1.015); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.animate-shake {
+  animation: shakeX 360ms ease-in-out;
+}
+
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+/* ==========================================================================
+   ACTO 2: UML INTERACTIVE SLOTS & CONNECTORS
+   ========================================================================== */
+.uml-slot {
+  min-height: 112px;
+  border-radius: 1.15rem;
+  border: 2px dashed rgba(45, 42, 46, 0.45);
+  background-color: rgba(250, 243, 235, 0.88);
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: all 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uml-slot.is-filled {
+  border-style: solid;
+  border-color: var(--charcoal);
+  box-shadow: 4px 4px 0px var(--charcoal);
+  animation: magneticSnap 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes magneticSnap {
+  0% { transform: scale(0.9); }
+  60% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+.uml-arrow-glow {
+  filter: drop-shadow(0 0 6px rgba(181, 126, 220, 0.9));
+  animation: pulseArrow 1.8s infinite ease-in-out;
+}
+
+@keyframes pulseArrow {
+  0%, 100% { stroke-opacity: 1; }
+  50% { stroke-opacity: 0.55; }
+}
+
+/* ==========================================================================
+   ACTO 3: CONCENTRIC DECORATOR WRAPPERS & EXECUTION PULSE
+   ========================================================================== */
+.wrapper-ring {
+  border: 2px solid var(--charcoal);
+  border-radius: 1.35rem;
+  padding: 0.75rem;
+  box-shadow: 3px 3px 0px var(--charcoal);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, filter 220ms ease;
+  width: 100%;
+  animation: wrapperEnter 260ms cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+@keyframes wrapperEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.wrapper-ring.is-executing-active,
+.core-object.is-executing-active {
+  outline: 4px solid #FFFBF6;
+  box-shadow: 0 0 0 6px var(--charcoal), 0 0 24px rgba(181, 126, 220, 0.95) !important;
+  transform: scale(1.025);
+  z-index: 10;
+}
+
+.core-object {
+  border: 2px solid var(--charcoal);
+  border-radius: 1.15rem;
+  background-color: var(--charcoal);
+  color: var(--cream);
+  padding: 1rem 1.1rem;
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+/* Language toggle */
+.lang-toggle {
+  color: rgba(250, 243, 235, 0.72);
+  transition: all 140ms ease;
+}
+
+.lang-toggle.active {
+  background-color: var(--pastel-pink);
+  color: var(--charcoal);
+}
+
+/* Code Syntax Colors */
+.tok-type { color: #F4B8BD; font-weight: 600; }
+.tok-kw { color: #B57EDC; font-weight: 700; }
+.tok-str { color: #E8C07D; }
+.tok-fn { color: #7EE787; }
+.tok-var { color: #FAF3EB; }
+.tok-punc { color: rgba(250, 243, 235, 0.65); }
+
+/* ==========================================================================
+   ACTO 4: QA STAMP SLAM & POP ANIMATION
+   ========================================================================== */
+.qa-stamp-box {
+  display: inline-block;
+  padding: 1.15rem 2rem;
+  border: 5px double var(--emerald);
+  border-radius: 1.25rem;
+  background-color: rgba(36, 138, 91, 0.12);
+  color: #16653E;
+  box-shadow: 0 0 0 3px rgba(36, 138, 91, 0.18), 6px 6px 0px rgba(22, 101, 62, 0.28);
+  transform: rotate(-2deg);
+}
+
+.animate-stamp-slam {
+  animation: stampSlam 480ms cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+
+@keyframes stampSlam {
+  0% {
+    opacity: 0;
+    transform: scale(2.1) rotate(-10deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-2deg);
+  }
+}
+
+.animate-pop-in {
+  animation: popInNode 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Toast Styles */
+.toast-item {
+  pointer-events: auto;
+  border: 2px solid var(--charcoal);
+  border-radius: 1rem;
+  padding: 0.7rem 1rem;
+  box-shadow: 4px 4px 0px var(--charcoal);
+  font-size: 0.8rem;
+  font-weight: 700;
+  animation: fadeSlideIn 220ms ease;
+}
+
+/* Scrollbar polish for consoles */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(45, 42, 46, 0.08);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(45, 42, 46, 0.35);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(45, 42, 46, 0.55);
+}

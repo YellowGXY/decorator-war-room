@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patrón Decorator (Wrapper) — War Room Interactivo · UDLA</title>
+  <meta name="description" content="Simulación interactiva de ingeniería (War Room) sobre el Patrón de Diseño Estructural Decorator (Wrapper) para Modelado de Software - UDLA." />
+
+  <!-- Google Fonts: Plus Jakarta Sans + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF3EB',
+            'cream-soft': '#FFFBF6',
+            charcoal: '#2D2A2E',
+            'pastel-pink': '#F4B8BD',
+            'dusty-rose': '#C9969B',
+            lilac: '#B57EDC',
+            'warm-amber': '#E8C07D',
+            emerald: '#248A5B',
+            danger: '#D9485F',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          borderRadius: {
+            '2xl': '1rem',
+            '3xl': '1.5rem',
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-cream text-charcoal font-sans antialiased selection:bg-lilac/35 selection:text-charcoal min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       TOP NAVIGATION BAR
+  ========================================================== -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b-2 border-charcoal">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand -->
+      <button type="button" data-nav="cover" class="flex items-center gap-2.5 group text-left focus:outline-none">
+        <span class="w-9 h-9 rounded-xl bg-charcoal text-cream flex items-center justify-center font-mono font-bold text-sm border-2 border-charcoal shadow-tactile-xs group-hover:-translate-y-0.5 transition-transform">
+          {D}
+        </span>
+        <div class="leading-tight">
+          <div class="font-extrabold text-xs sm:text-sm tracking-tight uppercase">Decorator // War Room</div>
+          <div class="text-[11px] font-medium text-charcoal/70 font-mono">UDLA · Modelado de Software</div>
+        </div>
+      </button>
+
+      <!-- Navigation Stepper (6 Screens) -->
+      <nav aria-label="Navegación de escenas" class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto max-w-full py-0.5">
+        <button type="button" class="nav-pill" data-nav="cover">
+          <span class="nav-dot">0</span>
+          <span>Portada</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav="act1">
+          <span class="nav-dot">1</span>
+          <span>Jr. Dev</span>
+          <span class="nav-check hidden" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav="act2">
+          <span class="nav-dot">2</span>
+          <span>Arquitecto</span>
+          <span class="nav-check hidden" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav="act3">
+          <span class="nav-dot">3</span>
+          <span>Tech Lead</span>
+          <span class="nav-check hidden" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav="act4">
+          <span class="nav-dot">4</span>
+          <span>Auditor QA</span>
+          <span class="nav-check hidden" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav="closing">
+          <span class="nav-dot">5</span>
+          <span>Cierre</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls: Reset Act -->
+      <div class="flex items-center gap-2">
+        <button
+          id="btn-reset-act"
+          type="button"
+          title="Reiniciar la escena actual"
+          class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cream-soft border-2 border-charcoal text-xs font-bold hover:bg-pastel-pink/40 active:translate-y-0.5 transition-all"
+        >
+          <span aria-hidden="true">↺</span>
+          <span class="hidden sm:inline">Reiniciar acto</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating Click-Selection Status Banner (Fallback Helper) -->
+  <div id="selection-banner" class="hidden fixed top-[68px] left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-2xl bg-charcoal text-cream border-2 border-lilac shadow-tactile-md flex items-center gap-3 text-xs sm:text-sm font-semibold max-w-[92vw]">
+    <span class="w-2.5 h-2.5 rounded-full bg-lilac animate-pulse shrink-0"></span>
+    <span id="selection-banner-text">Elemento seleccionado — Haz clic en el destino para soltar</span>
+    <button type="button" id="btn-cancel-selection" class="ml-1 px-2 py-0.5 rounded-lg bg-cream/15 hover:bg-cream/25 text-xs font-mono">Esc</button>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" aria-live="polite" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- =========================================================
+       MAIN STAGE
+  ========================================================== -->
+  <main id="app-stage" class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 transition-all duration-300">
+
+    <!-- =======================================================
+         PANTALLA 0: PORTADA
+    ======================================================== -->
+    <section id="view-cover" class="view-section active">
+      <div class="max-w-5xl mx-auto">
+        <!-- Hero Card -->
+        <div class="neo-card bg-cream-soft rounded-3xl p-6 sm:p-10 lg:p-12 relative overflow-hidden">
+          <!-- Decorative corner shapes matching base presentation -->
+          <div class="hidden sm:block absolute -top-10 -right-10 w-44 h-44 rounded-full bg-pastel-pink/55 border-2 border-charcoal pointer-events-none"></div>
+          <div class="hidden sm:block absolute top-14 -right-6 w-24 h-24 rounded-2xl rotate-12 bg-lilac/55 border-2 border-charcoal pointer-events-none"></div>
+
+          <div class="relative z-10">
+            <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-charcoal text-cream text-xs font-mono font-semibold tracking-wide mb-5">
+              <span class="w-2 h-2 rounded-full bg-pastel-pink"></span>
+              <span>WAR ROOM: CRISIS EN EL MÓDULO DE NOTIFICACIONES</span>
+              <span class="opacity-50">|</span>
+              <span class="text-pastel-pink">MODELADO DE SOFTWARE · UDLA</span>
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.06] text-charcoal mb-4">
+              PATRÓN ESTRUCTURAL:
+              <span class="block mt-1.5">
+                <span class="inline-block px-4 py-1 rounded-2xl bg-lilac/40 border-2 border-charcoal shadow-tactile-sm">DECORATOR</span>
+                <span class="text-2xl sm:text-3xl font-bold text-charcoal/70 ml-2 align-middle font-mono">(Wrapper)</span>
+              </span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-charcoal/80 max-w-3xl leading-relaxed mb-6">
+              <em>Simulación Interactiva de Ingeniería — Equipo: Juan Garces, Mateo Pachacama, Nicolas Muñoz y Julian Bonilla.</em>
+            </p>
+
+            <!-- Team Bar -->
+            <div class="flex flex-wrap items-center gap-2 mb-8">
+              <span class="text-xs font-mono uppercase tracking-wider font-bold text-charcoal/65 mr-1">Equipo en escena:</span>
+              <span class="team-chip bg-pastel-pink/75">Juan Garces</span>
+              <span class="team-chip bg-dusty-rose/65">Mateo Pachacama</span>
+              <span class="team-chip bg-lilac/55">Nicolas Muñoz</span>
+              <span class="team-chip bg-charcoal text-cream">Julian Bonilla</span>
+            </div>
+
+            <!-- CTA -->
+            <div class="flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                id="btn-start-sim"
+                data-nav="act1"
+                class="neo-btn bg-charcoal text-cream hover:bg-charcoal/95 text-base sm:text-lg px-7 py-4 rounded-2xl font-extrabold inline-flex items-center gap-3"
+              >
+                <span>Iniciar Simulación de Roles →</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Roles Preview Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          <button type="button" data-nav="act1" class="role-preview-card bg-pastel-pink/75 text-left">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-xs font-bold uppercase px-2.5 py-0.5 rounded-lg bg-charcoal text-cream">Acto 1</span>
+              <span class="text-xs font-bold text-charcoal/80">Juan Garces</span>
+            </div>
+            <h2 class="font-extrabold text-lg leading-snug mb-1">Desarrollador Jr.</h2>
+            <p class="text-xs font-semibold text-charcoal/80 mb-2">“El Colapso por Herencia”</p>
+            <p class="text-xs text-charcoal/75 leading-relaxed">Arrastra canales y observa la explosión exponencial de subclases <span class="font-mono font-bold">2ⁿ</span>.</p>
+          </button>
+
+          <button type="button" data-nav="act2" class="role-preview-card bg-dusty-rose/65 text-left">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-xs font-bold uppercase px-2.5 py-0.5 rounded-lg bg-charcoal text-cream">Acto 2</span>
+              <span class="text-xs font-bold text-charcoal/80">Mateo Pachacama</span>
+            </div>
+            <h2 class="font-extrabold text-lg leading-snug mb-1">Arquitecto de Software</h2>
+            <p class="text-xs font-semibold text-charcoal/80 mb-2">“El Plano UML del Decorator”</p>
+            <p class="text-xs text-charcoal/75 leading-relaxed">Arma el diagrama UML y revela la doble relación del Decorador Base.</p>
+          </button>
+
+          <button type="button" data-nav="act3" class="role-preview-card bg-lilac/55 text-left">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-xs font-bold uppercase px-2.5 py-0.5 rounded-lg bg-charcoal text-cream">Acto 3</span>
+              <span class="text-xs font-bold text-charcoal/80">Nicolas Muñoz</span>
+            </div>
+            <h2 class="font-extrabold text-lg leading-snug mb-1">Tech Lead / Senior</h2>
+            <p class="text-xs font-semibold text-charcoal/80 mb-2">“Envolviendo en Ejecución”</p>
+            <p class="text-xs text-charcoal/75 leading-relaxed">Envuelve <span class="font-mono font-bold">NotificadorEmail</span> en vivo con código real y traza animada.</p>
+          </button>
+
+          <button type="button" data-nav="act4" class="role-preview-card bg-charcoal text-cream text-left">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-xs font-bold uppercase px-2.5 py-0.5 rounded-lg bg-pastel-pink text-charcoal">Acto 4</span>
+              <span class="text-xs font-bold text-pastel-pink">Julian Bonilla</span>
+            </div>
+            <h2 class="font-extrabold text-lg leading-snug mb-1">Auditor / QA</h2>
+            <p class="text-xs font-semibold text-cream/85 mb-2">“Auditoría y Pase a Prod”</p>
+            <p class="text-xs text-cream/75 leading-relaxed">Prueba sensibilidad al orden, clasifica pros/contras y aprueba el despliegue.</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         ACTO 1: PERSONA 1 — DESARROLLADOR JR.
+    ======================================================== -->
+    <section id="view-act1" class="view-section">
+      <!-- Act Header -->
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pastel-pink border-2 border-charcoal text-xs font-mono font-bold mb-2">
+            <span>ACTO 1</span>
+            <span>·</span>
+            <span>PERSONA 1: DESARROLLADOR JR. (Juan Garces)</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">El Colapso por Herencia</h2>
+          <p class="text-sm text-charcoal/80 mt-1 max-w-3xl">
+            La app original solo envía Email (<code class="code-inline">NotificadorEmail</code>), pero el cliente exige combinar SMS, Slack, Facebook y WhatsApp.
+          </p>
+        </div>
+        <div class="text-xs font-mono bg-cream-soft border-2 border-charcoal rounded-xl px-3 py-2">
+          💡 Arrastra o <strong>haz clic</strong> en un canal y luego en el árbol
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left Tray: Draggable Channels -->
+        <aside class="lg:col-span-4 xl:col-span-3 neo-card bg-cream-soft rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-base">Canales Solicitados</h3>
+            <span id="act1-channel-count" class="font-mono text-xs font-bold px-2 py-0.5 rounded-lg bg-charcoal text-cream">0 / 4</span>
+          </div>
+          <p class="text-xs text-charcoal/70 mb-4">
+            Agrega canales mediante herencia clásica para ver qué ocurre con la jerarquía de clases.
+          </p>
+
+          <div id="act1-tray" class="flex flex-col gap-3">
+            <!-- Populated by app.js -->
+          </div>
+
+          <div class="mt-5 pt-4 border-t-2 border-dashed border-charcoal/20 text-xs text-charcoal/75 space-y-1.5">
+            <div class="font-bold text-charcoal">Regla de Herencia Estática:</div>
+            <p>Para soportar combinaciones de <span class="font-mono font-bold">n</span> canales extra junto a Email, necesitas <span class="font-mono font-bold text-danger">2ⁿ</span> clases concretas.</p>
+          </div>
+        </aside>
+
+        <!-- Center/Right: Inheritance Tree Drop Zone -->
+        <div class="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
+          <!-- Danger Meter Card -->
+          <div id="act1-danger-card" class="neo-card bg-cream-soft rounded-3xl p-5 transition-colors">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-sm sm:text-base uppercase tracking-tight">Explosión de Subclases / Código Inmanejable</span>
+              </div>
+              <div class="flex items-center gap-2 font-mono text-xs sm:text-sm font-bold">
+                <span id="act1-formula-badge" class="px-2.5 py-1 rounded-xl bg-charcoal text-cream">2⁰ = 1 clase</span>
+                <span id="act1-danger-label" class="px-2.5 py-1 rounded-xl bg-emerald/20 text-emerald border border-emerald/40">ESTABLE</span>
+              </div>
+            </div>
+            <div class="w-full h-5 rounded-full bg-cream border-2 border-charcoal overflow-hidden p-0.5">
+              <div id="act1-danger-bar" class="h-full rounded-full bg-emerald transition-all duration-500 ease-out" style="width: 6%;"></div>
+            </div>
+          </div>
+
+          <!-- Collapse Alert Banner (Hidden until >= 3 channels) -->
+          <div id="act1-collapse-alert" class="hidden neo-card bg-danger text-cream rounded-3xl p-5 sm:p-6 animate-collapse-pop">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-charcoal text-pastel-pink text-xs font-mono font-bold mb-2">
+                  <span>⚠ ALERTA CRÍTICA DE ARQUITECTURA</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight">SISTEMA COLAPSADO (Herencia Estática)</h3>
+                <p id="act1-collapse-desc" class="text-sm text-cream/90 mt-1 max-w-2xl">
+                  ¡Explosión combinatoria! Cada nuevo canal duplica el número de subclases y vuelve imposible el mantenimiento.
+                </p>
+              </div>
+              <button
+                type="button"
+                id="btn-act1-rescue"
+                data-nav="act2"
+                class="neo-btn bg-cream text-charcoal hover:bg-pastel-pink px-5 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base shrink-0 inline-flex items-center gap-2"
+              >
+                <span>Proponer Enfoque por Capas (Composición) →</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Drop Zone: Traditional Inheritance Tree -->
+          <div
+            id="act1-dropzone"
+            data-dropzone="act1-tree"
+            tabindex="0"
+            role="region"
+            aria-label="Árbol de Herencia Tradicional — Zona para soltar canales"
+            class="drop-zone neo-card bg-cream-soft rounded-3xl p-5 sm:p-6 min-h-[360px] flex flex-col transition-all"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-dashed border-charcoal/20">
+              <div>
+                <h3 class="font-extrabold text-base sm:text-lg">Árbol de Herencia Tradicional</h3>
+                <p class="text-xs text-charcoal/70">Suelta aquí los nuevos canales para generar todas las combinaciones de subclases.</p>
+              </div>
+              <span id="act1-drop-hint" class="text-xs font-mono font-semibold px-3 py-1 rounded-xl bg-pastel-pink/50 border border-charcoal">
+                + Suelta un canal aquí
+              </span>
+            </div>
+
+            <!-- Tree Nodes Render Target -->
+            <div id="act1-tree-canvas" class="flex-1 flex flex-col items-center gap-4">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         ACTO 2: PERSONA 2 — ARQUITECTO DE SOFTWARE
+    ======================================================== -->
+    <section id="view-act2" class="view-section">
+      <!-- Act Header -->
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-dusty-rose/80 border-2 border-charcoal text-xs font-mono font-bold mb-2">
+            <span>ACTO 2</span>
+            <span>·</span>
+            <span>PERSONA 2: ARQUITECTO DE SOFTWARE (Mateo Pachacama)</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">El Plano UML del Decorator</h2>
+          <p class="text-sm text-charcoal/80 mt-1 max-w-3xl">
+            Reemplazamos la herencia estática por <strong>composición dinámica</strong>. Arrastra las 4 tarjetas hacia su ranura exacta en el diagrama UML.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="act2-progress-badge" class="font-mono text-xs font-bold px-3 py-1.5 rounded-xl bg-charcoal text-cream">0 / 4 piezas</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left Panel: 4 Draggable UML Role Cards -->
+        <aside class="lg:col-span-4 neo-card bg-cream-soft rounded-3xl p-5">
+          <h3 class="font-extrabold text-base mb-1">Participantes del Patrón</h3>
+          <p class="text-xs text-charcoal/70 mb-4">Arrastra o haz clic en cada tarjeta y colócala en su ranura UML.</p>
+
+          <div id="act2-tray" class="flex flex-col gap-3">
+            <!-- Populated by app.js -->
+          </div>
+
+          <!-- Dual Relationship Callout (Illuminates when Base Decorator placed) -->
+          <div id="act2-dual-callout" class="mt-5 p-4 rounded-2xl border-2 border-charcoal bg-cream transition-all">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-lilac border border-charcoal" id="act2-dual-dot"></span>
+              <span class="text-xs font-mono font-extrabold uppercase">La Clave del Patrón: Doble Relación</span>
+            </div>
+            <p id="act2-dual-text" class="text-xs text-charcoal/80 leading-relaxed">
+              Coloca el <strong>Decorador Base</strong> en el plano UML para revelar cómo logra ser intercambiable y envolver a otros objetos al mismo tiempo.
+            </p>
+          </div>
+        </aside>
+
+        <!-- Right Panel: Interactive UML Canvas with Dynamic SVG Arrows -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+          <div id="uml-stage" class="neo-card bg-cream-soft rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-5 border-b-2 border-dashed border-charcoal/20">
+              <span class="font-extrabold text-sm sm:text-base">Diagrama de Clases UML — Decorator</span>
+              <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono text-charcoal/75">
+                <span class="inline-flex items-center gap-1.5"><span class="w-5 border-t-2 border-dashed border-charcoal inline-block"></span> implements</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-5 border-t-2 border-solid border-charcoal inline-block"></span> extends</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-5 border-t-2 border-solid border-lilac inline-block"></span> ◇ wrappee (agregación)</span>
+              </div>
+            </div>
+
+            <!-- Interactive UML Grid + SVG Connectors -->
+            <div id="uml-canvas" class="relative w-full py-2 pr-8 sm:pr-14">
+              <!-- Dynamic SVG Layer -->
+              <svg id="uml-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10 overflow-visible" aria-hidden="true"></svg>
+
+              <!-- 3-Row UML Grid -->
+              <div class="relative z-20 grid grid-cols-1 md:grid-cols-2 gap-x-8 lg:gap-x-12 gap-y-12 sm:gap-y-14">
+                <!-- Row 1: Top Center (Component Interface) -->
+                <div class="md:col-span-2 flex justify-center">
+                  <div
+                    id="uml-slot-component"
+                    data-dropzone="uml-slot"
+                    data-slot="component"
+                    tabindex="0"
+                    class="uml-slot w-full max-w-[300px]"
+                  >
+                    <!-- Populated by app.js -->
+                  </div>
+                </div>
+
+                <!-- Row 2 Left: Concrete Component -->
+                <div class="flex justify-center md:justify-end">
+                  <div
+                    id="uml-slot-concrete-component"
+                    data-dropzone="uml-slot"
+                    data-slot="concrete-component"
+                    tabindex="0"
+                    class="uml-slot w-full max-w-[290px]"
+                  >
+                    <!-- Populated by app.js -->
+                  </div>
+                </div>
+
+                <!-- Row 2 Right: Base Decorator -->
+                <div class="flex justify-center md:justify-start">
+                  <div
+                    id="uml-slot-base-decorator"
+                    data-dropzone="uml-slot"
+                    data-slot="base-decorator"
+                    tabindex="0"
+                    class="uml-slot w-full max-w-[290px]"
+                  >
+                    <!-- Populated by app.js -->
+                  </div>
+                </div>
+
+                <!-- Row 3 Right: Concrete Decorators -->
+                <div class="hidden md:block"></div>
+                <div class="flex justify-center md:justify-start">
+                  <div
+                    id="uml-slot-concrete-decorators"
+                    data-dropzone="uml-slot"
+                    data-slot="concrete-decorators"
+                    tabindex="0"
+                    class="uml-slot w-full max-w-[290px]"
+                  >
+                    <!-- Populated by app.js -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Completion Bar -->
+          <div id="act2-complete-banner" class="hidden neo-card bg-lilac/35 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-pop-in">
+            <div>
+              <div class="font-mono text-xs font-extrabold uppercase text-charcoal mb-0.5">✓ Plano UML Validado</div>
+              <p class="text-sm font-semibold text-charcoal">
+                ¡Arquitectura completa! El <strong>Decorador Base</strong> es un <code class="code-inline">Notificador</code> y tiene un <code class="code-inline">wrappee: Notificador</code>, permitiendo apilar capas infinitas.
+              </p>
+            </div>
+            <button
+              type="button"
+              data-nav="act3"
+              class="neo-btn bg-charcoal text-cream px-5 py-3 rounded-2xl font-extrabold text-sm shrink-0 inline-flex items-center gap-2"
+            >
+              <span>Pasar al Acto 3: Envolviendo en Vivo →</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         ACTO 3: PERSONA 3 — TECH LEAD / SENIOR
+    ======================================================== -->
+    <section id="view-act3" class="view-section">
+      <!-- Act Header -->
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lilac/65 border-2 border-charcoal text-xs font-mono font-bold mb-2">
+            <span>ACTO 3</span>
+            <span>·</span>
+            <span>PERSONA 3: TECH LEAD / SENIOR (Nicolas Muñoz)</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Envolviendo en Tiempo de Ejecución</h2>
+          <p class="text-sm text-charcoal/80 mt-1 max-w-3xl">
+            Combina funciones en vivo sin tocar una sola línea del <code class="code-inline">NotificadorEmail</code> existente.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="btn-act3-clear"
+            class="px-3 py-1.5 rounded-xl bg-cream-soft border-2 border-charcoal text-xs font-bold hover:bg-pastel-pink/40 transition-colors"
+          >
+            Quitar todas las capas
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Left Panel: Draggable Decorators Tray -->
+        <aside class="lg:col-span-3 neo-card bg-cream-soft rounded-3xl p-4 sm:p-5 flex flex-col">
+          <h3 class="font-extrabold text-base mb-1">Bandeja de Decoradores</h3>
+          <p class="text-xs text-charcoal/70 mb-4">Arrastra o haz clic en un decorador y suéltalo sobre el objeto vivo.</p>
+
+          <div id="act3-tray" class="flex flex-col gap-3 flex-1">
+            <!-- Populated by app.js -->
+          </div>
+
+          <div class="mt-4 pt-3 border-t-2 border-dashed border-charcoal/20 text-[11px] font-mono text-charcoal/70">
+            Flujo en ejecución: de la <strong>capa externa</strong> hacia adentro hasta <code class="font-bold text-charcoal">NotificadorEmail</code>.
+          </div>
+        </aside>
+
+        <!-- Center Panel: Live Concentric Wrapper Object -->
+        <div class="lg:col-span-5 flex flex-col">
+          <div
+            id="act3-dropzone"
+            data-dropzone="act3-wrapper"
+            tabindex="0"
+            role="region"
+            aria-label="Objeto Vivo — Suelta decoradores aquí para envolver"
+            class="drop-zone neo-card bg-cream-soft rounded-3xl p-4 sm:p-5 flex-1 flex flex-col"
+          >
+            <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-dashed border-charcoal/20">
+              <div>
+                <h3 class="font-extrabold text-base">Zona de Envío / Objeto Vivo</h3>
+                <p class="text-xs text-charcoal/70">Capas concéntricas activas: <strong id="act3-layer-count">0</strong></p>
+              </div>
+              <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-xl bg-emerald/15 text-emerald border border-emerald/40">
+                OCP Activo
+              </span>
+            </div>
+
+            <!-- Concentric Nesting Target -->
+            <div id="act3-concentric-stage" class="flex-1 flex items-center justify-center py-2">
+              <!-- Populated dynamically by app.js -->
+            </div>
+
+            <div class="mt-3 text-center text-xs text-charcoal/65 font-mono">
+              Suelta decoradores encima para añadir una nueva capa externa · Pulsa <strong>×</strong> para quitar la capa exterior
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Live Code + Trace Console -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+          <!-- Live Code Card -->
+          <div class="neo-card bg-charcoal text-cream rounded-3xl p-4 sm:p-5 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-pastel-pink"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-warm-amber"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-lilac"></span>
+                <span class="font-mono text-xs font-bold text-cream/85 ml-1">Código en Vivo</span>
+              </div>
+              <div class="flex items-center gap-1 bg-cream/10 p-0.5 rounded-xl border border-cream/20">
+                <button type="button" data-lang="java" class="lang-toggle active px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold">Java</button>
+                <button type="button" data-lang="csharp" class="lang-toggle px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold">C#</button>
+              </div>
+            </div>
+
+            <pre id="act3-code-output" class="font-mono text-xs leading-relaxed overflow-x-auto bg-black/25 rounded-2xl p-3.5 border border-cream/10 text-cream/95 min-h-[124px]"></pre>
+
+            <button
+              type="button"
+              id="btn-act3-run"
+              class="mt-3.5 w-full neo-btn-light bg-pastel-pink text-charcoal hover:bg-lilac/90 hover:text-charcoal px-4 py-3 rounded-2xl font-extrabold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors"
+            >
+              <span aria-hidden="true">▶</span>
+              <span id="btn-act3-run-label">Ejecutar app.enviar('Alerta Crítica')</span>
+            </button>
+          </div>
+
+          <!-- Execution Trace Console -->
+          <div class="neo-card bg-cream-soft rounded-3xl p-4 sm:p-5 flex-1 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <h3 class="font-extrabold text-sm">Consola de Trazabilidad</h3>
+              <span id="act3-trace-status" class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-lg bg-cream border border-charcoal/40 text-charcoal/75">
+                En espera
+              </span>
+            </div>
+
+            <div
+              id="act3-console"
+              class="flex-1 bg-charcoal text-cream rounded-2xl p-3.5 font-mono text-[11.5px] leading-relaxed overflow-y-auto max-h-[240px] min-h-[165px] space-y-2 border-2 border-charcoal"
+            >
+              <div class="text-cream/55">// Envuelve capas y presiona Ejecutar para ver la delegación paso a paso...</div>
+            </div>
+
+            <div class="mt-3 flex justify-end">
+              <button
+                type="button"
+                data-nav="act4"
+                class="neo-btn bg-charcoal text-cream px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm inline-flex items-center gap-2"
+              >
+                <span>Pasar al Acto 4: Auditoría QA →</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         ACTO 4: PERSONA 4 — AUDITOR / QA
+    ======================================================== -->
+    <section id="view-act4" class="view-section">
+      <!-- Act Header -->
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-charcoal text-pastel-pink border-2 border-charcoal text-xs font-mono font-bold mb-2">
+            <span>ACTO 4</span>
+            <span>·</span>
+            <span>PERSONA 4: AUDITOR / QA (Julian Bonilla)</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Auditoría, Pros, Contras y Pase a Producción</h2>
+          <p class="text-sm text-charcoal/80 mt-1 max-w-3xl">
+            Evalúa la <strong>sensibilidad al orden</strong> en el mini-laboratorio y clasifica las 6 fichas de veredicto para autorizar el pase a producción.
+          </p>
+        </div>
+        <span id="act4-verdict-counter" class="font-mono text-xs font-bold px-3 py-1.5 rounded-xl bg-charcoal text-cream">
+          Veredicto: 0 / 6
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-6">
+        <!-- SECTION A: Mini-Laboratoro de Orden -->
+        <div class="neo-card bg-cream-soft rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <span class="font-mono text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-lg bg-warm-amber border border-charcoal">
+                Prueba QA #1 · Riesgo de Diseño
+              </span>
+              <h3 class="font-extrabold text-lg mt-1">Mini-laboratorio de Orden: Sensibilidad al orden</h3>
+              <p class="text-xs text-charcoal/75">
+                Arrastra una capa sobre la otra (o haz clic para intercambiar) y observa cómo cambia la consola de salida.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              id="btn-act4-swap"
+              class="neo-btn bg-charcoal text-cream px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold inline-flex items-center gap-2"
+            >
+              <span>⇄ Invertir orden de capas</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <!-- Reorderable Pipeline -->
+            <div class="lg:col-span-6 flex flex-col gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch" id="act4-order-slots">
+                <!-- Slot 0 & Slot 1 rendered dynamically by app.js -->
+              </div>
+
+              <!-- Fixed Core Output Target -->
+              <div class="flex items-center justify-center gap-2 text-xs font-mono text-charcoal/70">
+                <span>↓ delega payload final a ↓</span>
+              </div>
+              <div class="rounded-2xl bg-charcoal text-cream px-4 py-3 border-2 border-charcoal flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-emerald font-bold">●</span>
+                  <span class="font-mono font-bold text-xs sm:text-sm">NotificadorEmail.enviar(payload)</span>
+                </div>
+                <span id="act4-order-code-pill" class="font-mono text-[11px] text-pastel-pink hidden sm:inline"></span>
+              </div>
+            </div>
+
+            <!-- Live Order Console -->
+            <div class="lg:col-span-6">
+              <div id="act4-order-console" class="rounded-2xl bg-charcoal text-cream p-4 border-2 border-charcoal font-mono text-xs space-y-2">
+                <!-- Populated by app.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION B: Tablero de Veredicto (6 Cards -> 2 Columns) -->
+        <div class="neo-card bg-cream-soft rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="font-mono text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-lg bg-lilac/60 border border-charcoal">
+                Prueba QA #2 · Tablero de Veredicto
+              </span>
+              <h3 class="font-extrabold text-lg mt-1">Clasifica Ventajas y Desventajas del Patrón Decorator</h3>
+            </div>
+            <span class="text-xs font-mono text-charcoal/70">Arrastra o haz clic en cada ficha y luego en su columna</span>
+          </div>
+
+          <!-- Source Tray of 6 Verdict Chips -->
+          <div id="act4-verdict-tray" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5 min-h-[76px] p-3 rounded-2xl bg-cream border-2 border-dashed border-charcoal/25">
+            <!-- Populated by app.js -->
+          </div>
+
+          <!-- 2 Drop Columns -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Column A FAVOR -->
+            <div
+              id="act4-col-pro"
+              data-dropzone="verdict-col"
+              data-verdict="pro"
+              tabindex="0"
+              role="region"
+              aria-label="Columna A FAVOR — Suelta aquí las ventajas"
+              class="drop-zone rounded-3xl border-2 border-charcoal bg-emerald/10 p-4 sm:p-5 min-h-[210px] flex flex-col"
+            >
+              <div class="flex items-center justify-between pb-3 mb-3 border-b-2 border-charcoal/20">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-xl bg-emerald text-cream flex items-center justify-center font-extrabold text-sm">✓</span>
+                  <h4 class="font-extrabold text-base tracking-tight">A FAVOR</h4>
+                </div>
+                <span id="act4-pro-count" class="font-mono text-xs font-bold px-2 py-0.5 rounded-lg bg-cream-soft border border-charcoal">0 / 3</span>
+              </div>
+              <div id="act4-pro-list" class="flex flex-col gap-2.5 flex-1">
+                <div class="empty-placeholder text-xs font-mono text-charcoal/50 text-center my-auto py-6">
+                  Suelta aquí las 3 ventajas clave...
+                </div>
+              </div>
+            </div>
+
+            <!-- Column RIESGOS A CONTROLAR -->
+            <div
+              id="act4-col-con"
+              data-dropzone="verdict-col"
+              data-verdict="con"
+              tabindex="0"
+              role="region"
+              aria-label="Columna RIESGOS A CONTROLAR — Suelta aquí las desventajas"
+              class="drop-zone rounded-3xl border-2 border-charcoal bg-dusty-rose/20 p-4 sm:p-5 min-h-[210px] flex flex-col"
+            >
+              <div class="flex items-center justify-between pb-3 mb-3 border-b-2 border-charcoal/20">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-xl bg-danger text-cream flex items-center justify-center font-extrabold text-sm">!</span>
+                  <h4 class="font-extrabold text-base tracking-tight">RIESGOS A CONTROLAR</h4>
+                </div>
+                <span id="act4-con-count" class="font-mono text-xs font-bold px-2 py-0.5 rounded-lg bg-cream-soft border border-charcoal">0 / 3</span>
+              </div>
+              <div id="act4-con-list" class="flex flex-col gap-2.5 flex-1">
+                <div class="empty-placeholder text-xs font-mono text-charcoal/50 text-center my-auto py-6">
+                  Suelta aquí los 3 riesgos a controlar...
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GIANT GREEN QA STAMP (Revealed when 6/6 classified) -->
+          <div id="act4-qa-stamp-wrap" class="hidden mt-7 flex flex-col items-center justify-center text-center py-4">
+            <div class="qa-stamp-box animate-stamp-slam">
+              <div class="text-xs font-mono font-bold tracking-[0.25em] uppercase mb-1">AUDITORÍA COMPLETADA · 6/6 CRITERIOS</div>
+              <div class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+                APROBADO POR QA — LISTO PARA PRODUCCIÓN
+              </div>
+              <div class="text-xs font-mono mt-1.5 opacity-90">SELLO OFICIAL DE CALIDAD · PATRÓN DECORATOR VERIFICADO</div>
+            </div>
+
+            <button
+              type="button"
+              data-nav="closing"
+              class="mt-6 neo-btn bg-charcoal text-cream px-6 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base inline-flex items-center gap-2"
+            >
+              <span>Ver Pantalla de Cierre →</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         PANTALLA 5: CIERRE
+    ======================================================== -->
+    <section id="view-closing" class="view-section">
+      <div class="max-w-5xl mx-auto">
+        <div class="neo-card bg-cream-soft rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald text-cream font-mono text-xs font-bold mb-4 border-2 border-charcoal">
+            <span>✓ DESPLIEGUE APROBADO EN PRODUCCIÓN</span>
+          </div>
+
+          <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-charcoal mb-3">
+            Misión Cumplida: Patrón Decorator
+          </h2>
+          <p class="text-base text-charcoal/80 max-w-2xl mx-auto mb-8">
+            Resolvimos la crisis del módulo de notificaciones sustituyendo una jerarquía rígida de herencia por una arquitectura flexible de envoltorios componibles.
+          </p>
+
+          <!-- 3 Executive Summary Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left mb-8">
+            <div class="rounded-2xl border-2 border-charcoal bg-pastel-pink/55 p-5 shadow-tactile-xs">
+              <div class="font-mono text-xs font-extrabold uppercase mb-1.5">1. El Problema</div>
+              <h3 class="font-extrabold text-base mb-1.5">Explosión de Subclases</h3>
+              <p class="text-xs sm:text-sm text-charcoal/85 leading-relaxed">
+                Combinar funcionalidades mediante herencia estática crece en <span class="font-mono font-bold">2ⁿ</span> y obliga a crear clases para cada combinación posible.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border-2 border-charcoal bg-lilac/45 p-5 shadow-tactile-xs">
+              <div class="font-mono text-xs font-extrabold uppercase mb-1.5">2. La Solución</div>
+              <h3 class="font-extrabold text-base mb-1.5">Composición por Capas</h3>
+              <p class="text-xs sm:text-sm text-charcoal/85 leading-relaxed">
+                Cada decorador <strong>es un</strong> Componente y <strong>tiene un</strong> Componente (<code class="code-inline">wrappee</code>), añadiendo lógica en ejecución sin alterar el núcleo.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border-2 border-charcoal bg-charcoal text-cream p-5 shadow-tactile-xs">
+              <div class="font-mono text-xs font-extrabold uppercase text-pastel-pink mb-1.5">3. Regla de Oro</div>
+              <h3 class="font-extrabold text-base mb-1.5">OCP + Control de Orden</h3>
+              <p class="text-xs sm:text-sm text-cream/85 leading-relaxed">
+                Respeta Abierto/Cerrado y Responsabilidad Única, vigilando siempre el <strong>orden de apilamiento</strong> (ej. comprimir antes de cifrar).
+              </p>
+            </div>
+          </div>
+
+          <!-- Team Credits Banner -->
+          <div class="rounded-2xl border-2 border-charcoal bg-cream p-5 mb-7">
+            <div class="font-mono text-xs uppercase tracking-widest font-bold text-charcoal/65 mb-2">
+              Universidad de Las Américas (UDLA) · Modelado de Software
+            </div>
+            <div class="text-lg sm:text-xl font-extrabold text-charcoal">
+              Juan Garces · Mateo Pachacama · Nicolas Muñoz · Julian Bonilla
+            </div>
+            <div class="text-xs text-charcoal/70 mt-1">
+              ¡Gracias por participar en el War Room! Espacio abierto para preguntas de la clase.
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button type="button" data-nav="cover" class="neo-btn bg-charcoal text-cream px-6 py-3 rounded-2xl font-extrabold text-sm">
+              ← Volver a la Portada
+            </button>
+            <button type="button" id="btn-reset-all" class="px-6 py-3 rounded-2xl bg-cream border-2 border-charcoal font-extrabold text-sm hover:bg-pastel-pink/50 transition-colors">
+              ↺ Reiniciar toda la simulación
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
